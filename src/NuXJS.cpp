@@ -5667,6 +5667,10 @@ struct Support {
 		return &EMPTY_STRING;
 	}
 
+	static bool matchesAt(const Char* text, const String* match) {
+		return std::equal(match->begin(), match->end(), text);
+	}
+
 	static Value submatch(Runtime& rt, Processor&, UInt32 argc, const Value* argv, Object*) {
 		if (argc >= 3) {
 			const String* const text = argv[0].toString(rt.getHeap());
@@ -5674,7 +5678,7 @@ struct Support {
 			const String* const match = argv[2].toString(rt.getHeap());
 			const UInt32 matchSize = match->size();
 			if (offset + matchSize <= text->size()
-					&& std::equal(text->begin() + offset, text->begin() + offset + matchSize, match->begin())) {
+					&& matchesAt(text->begin() + offset, match)) {
 				return true;
 			}
 		}
@@ -5706,7 +5710,7 @@ struct Support {
 			}
 			if (t[i] != s[0]) {
 				++compared;
-			} else if (std::equal(s + 1, s + searchLength, t + i + 1)) {
+			} else if (matchesAt(t + i, search)) {
 				return static_cast<double>(i);
 			} else {
 				compared += searchLength;
